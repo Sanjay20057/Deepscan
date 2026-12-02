@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.netlify.deepscanbot.twa",
+        "sha256_cert_fingerprints": ["26:AB:D5:2E:55:7F:21:6C:A4:68:1F:BC:9B:09:56:8C:40:66:D2:72:F9:44:B6:C3:36:A5:D5:DC:30:AF:25:60"]
+      }
+    }]
