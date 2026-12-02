@@ -43,6 +43,19 @@
   [headers.values]
     Cache-Control = "public, max-age=604800"
 
+# Android app: proves the APK belongs to this site, so it opens full screen with no address bar.
+[[headers]]
+  for = "/.well-known/assetlinks.json"
+  [headers.values]
+    Content-Type = "application/json"
+    Access-Control-Allow-Origin = "*"
+
+[[headers]]
+  for = "/download/*.apk"
+  [headers.values]
+    Content-Type = "application/vnd.android.package-archive"
+    Content-Disposition = "attachment; filename=DeepScan.apk"
+
 [[headers]]
   for = "/static/vendor/ort/*.wasm"
   [headers.values]
