@@ -1,0 +1,24 @@
+{
+  "file": "finetuned_v3.onnx",
+  "role": "finetuned",
+  "version": "3.0",
+  "description": "vit_base_patch16_clip_224.openai fine-tuned for deepfake detection.",
+  "input_size": 224,
+  "layout": "NCHW",
+  "normalize": "imagenet",
+  "output": "logits",
+  "classes": [
+    "real",
+    "face_swap",
+    "ai_edited",
+    "ai_generated"
+  ],
+  "views": "both",
+  "tiles": true,
+  "tile_short_side": 512,
+  "test_metrics": {
+    "acc_real_vs_fake": 0.9160666666666667,
+    "acc_4class": 0.8934,
+    "auc_real_vs_fake": 0.9418574577777777
+  }
+}

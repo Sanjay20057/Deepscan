@@ -1,0 +1,11 @@
+{
+  "weights": {
+    "scratch": 0.05,
+    "finetuned": 0.95
+  },
+  "validation": {
+    "acc_real_vs_fake": 0.9040666666666667,
+    "acc_4class": 0.8757333333333334,
+    "images": 15000
+  }
+}
