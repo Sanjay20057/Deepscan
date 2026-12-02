@@ -255,15 +255,9 @@ function renderResult(entry, animate = false) {
     </div>
   </div>`;
   thread.append(card);
-  card.querySelector('[data-act=pdf]').onclick = async (ev) => {
-    const b = ev.currentTarget;
-    b.disabled = true;
-    const label = b.lastChild.textContent;
-    b.lastChild.textContent = 'Making PDF';
+  card.querySelector('[data-act=pdf]').onclick = (ev) => morph(ev.currentTarget, async () => {
     try { await downloadReport(entry, originals.get(entry.id)); } catch (e) { console.error(e); toast("The PDF couldn't be made. Try again."); }
-    b.disabled = false;
-    b.lastChild.textContent = label;
-  };
+  });
   if (entry.explanation) fillExplanation(card, entry.explanation);
   scrollEnd();
   return card;
@@ -677,3 +671,49 @@ thread.addEventListener('click', (e) => {
   const big = id && originals.get(id);
   openViewer(big || img.src, img.closest('.file')?.querySelector('b')?.textContent || img.title || img.alt, img.src);
 });
+
+// ── tap effects: ripple on every button, scan line, loader morph, pixel burst ──
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+document.addEventListener('pointerdown', (e) => {
+  const el = e.target.closest('button, .btn, .h-item, .pop button');
+  if (!el || el.disabled || calm.matches) return;
+  if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+  el.classList.add('fx-host');
+  const r = el.getBoundingClientRect(), s = Math.max(r.width, r.height) * 2.2;
+  const rip = document.createElement('span');
+  rip.className = 'fx-rip';
+  rip.style.cssText = `width:${s}px;height:${s}px;left:${e.clientX - r.left - s / 2}px;top:${e.clientY - r.top - s / 2}px`;
+  el.appendChild(rip);
+  setTimeout(() => rip.remove(), 600);
+}, { passive: true });
+
+export function scanFx(el) {
+  if (!el || calm.matches) return;
+  if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+  el.classList.add('fx-host');
+  el.classList.remove('fx-scan'); void el.offsetWidth; el.classList.add('fx-scan');
+  setTimeout(() => el.classList.remove('fx-scan'), 750);
+}
+// Buttons that start a scan get the scanner beam.
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act=photo], [data-act=video], #composer .send');
+  if (el && (el.matches('[data-act]') || pending)) scanFx(el);
+});
+
+// Turns a button into a spinner while work runs, then shows a tick.
+async function morph(el, work) {
+  const w = el.getBoundingClientRect();
+  el.style.setProperty('--fx-h', `${w.height}px`);
+  el.style.width = `${w.width}px`;
+  if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+  el.classList.add('fx-morph', 'fx-host');
+  void el.offsetWidth;
+  el.classList.add('fx-load');
+  el.disabled = true;
+  try { await work(); el.classList.add('fx-ok'); await new Promise((r) => setTimeout(r, 700)); }
+  finally {
+    el.classList.remove('fx-load', 'fx-ok');
+    setTimeout(() => { el.style.width = ''; el.classList.remove('fx-morph'); el.disabled = false; }, 350);
+  }
+}
+window.__deepscanMorph = morph;

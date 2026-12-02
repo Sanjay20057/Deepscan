@@ -30,6 +30,24 @@ function show(state) {
   el.querySelectorAll('[data-state]').forEach((s) => { s.hidden = s.dataset.state !== state; });
 }
 
+// Little pause on a spinner before a long job starts, so the tap feels answered.
+const morphThen = (btn, fn) => (window.__deepscanMorph
+  ? window.__deepscanMorph(btn, () => new Promise((r) => setTimeout(r, 450))).then(fn)
+  : fn());
+
+// Logo pixels burst out of the "ready" badge.
+function burst(box) {
+  if (!box || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const r = box.getBoundingClientRect();
+  for (let i = 0; i < 26; i++) {
+    const b = document.createElement('span'), a = Math.random() * Math.PI * 2, d = 70 + Math.random() * 90;
+    b.className = 'fx-bit';
+    b.style.cssText = `left:${r.width / 2 - 4}px;top:${r.height / 2 - 4}px;background:${i % 4 ? 'var(--ink)' : 'var(--accent)'};--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d}px;--r:${Math.random() * 360}deg;animation-delay:${Math.random() * 120}ms`;
+    box.appendChild(b);
+    setTimeout(() => b.remove(), 1100);
+  }
+}
+
 function hide() {
   el.hidden = true;
   document.body.classList.remove('setting-up');
@@ -97,7 +115,7 @@ async function runDownload(m, { update = false } = {}) {
     } else {
       $('#suStat', el).textContent = `${MB(total)} · took ${Math.max(1, Math.round((Date.now() - t0) / 1000))} s`;
       $('#suReadyVer', el).textContent = `Models v${m.version} are installed on this ${DEVICE}.`;
-      setTimeout(() => show('ready'), 500);
+      setTimeout(() => { show('ready'); setTimeout(() => burst($('.su-done', el)), 350); }, 500);
     }
     local.start().catch(() => {});     // warm up in the background
   } catch (e) {
@@ -148,7 +166,7 @@ export async function initSetup(opts = {}) {
   onReadyCb = opts.onReady || onReadyCb;
   buildLogo($('#suLogo', el));
 
-  $('#suStart', el).onclick = () => remoteManifest && runDownload(remoteManifest);
+  $('#suStart', el).onclick = (e) => remoteManifest && morphThen(e.currentTarget, () => runDownload(remoteManifest));
   $('#suLater', el).onclick = () => { hide(); toast('You can download the models any time from Settings.'); };
   $('#suPause', el).onclick = () => {
     if (ctrl) ctrl.abort();
@@ -159,7 +177,7 @@ export async function initSetup(opts = {}) {
     if (remoteManifest) runDownload(remoteManifest); else welcome(null, true);
   };
   $('#suGo', el).onclick = () => { hide(); onReadyCb(); };
-  $('#upNow').onclick = () => remoteManifest && startUpdate(remoteManifest);
+  $('#upNow').onclick = (e) => remoteManifest && morphThen(e.currentTarget, () => startUpdate(remoteManifest));
   $('#upLater').onclick = () => { localStorage.setItem(LATER, JSON.stringify({ v: remoteManifest?.version, t: Date.now() })); closeSheet(); };
   $('#upSheet').addEventListener('click', (e) => { if (e.target.id === 'upSheet') $('#upLater').click(); });
   $('#upRetry').onclick = () => remoteManifest && startUpdate(remoteManifest);
