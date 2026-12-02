@@ -1,0 +1,12 @@
+{
+  "file": "finetuned_v1.onnx",
+  "role": "finetuned",
+  "version": "1.0-legacy",
+  "description": "Your original MobileNetV2 transfer model (224 px). Kept so the app runs before the new models are trained.",
+  "input_size": 224,
+  "layout": "NHWC",
+  "normalize": "zero_one",
+  "output": "sigmoid_fake",
+  "classes": ["real", "fake"],
+  "views": "full"
+}

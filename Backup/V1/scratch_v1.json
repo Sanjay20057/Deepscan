@@ -1,0 +1,12 @@
+{
+  "file": "scratch_v1.onnx",
+  "role": "scratch",
+  "version": "1.0-legacy",
+  "description": "Your original from-scratch CNN (128 px). Kept so the app runs before the new models are trained.",
+  "input_size": 128,
+  "layout": "NHWC",
+  "normalize": "zero_one",
+  "output": "sigmoid_fake",
+  "classes": ["real", "fake"],
+  "views": "full"
+}

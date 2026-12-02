@@ -1,0 +1,44 @@
+@font-face{font-family:"Bricolage";src:url(../fonts/bricolage-grotesque-latin-400-normal.woff2)format("woff2");font-weight:400}
+@font-face{font-family:"Bricolage";src:url(../fonts/bricolage-grotesque-latin-600-normal.woff2)format("woff2");font-weight:600}
+@font-face{font-family:"Bricolage";src:url(../fonts/bricolage-grotesque-latin-700-normal.woff2)format("woff2");font-weight:700}
+@font-face{font-family:"Bricolage";src:url(../fonts/bricolage-grotesque-latin-800-normal.woff2)format("woff2");font-weight:800}
+@font-face{font-family:"Instrument";src:url(../fonts/instrument-sans-latin-400-normal.woff2)format("woff2");font-weight:400}
+@font-face{font-family:"Instrument";src:url(../fonts/instrument-sans-latin-500-normal.woff2)format("woff2");font-weight:500}
+@font-face{font-family:"Instrument";src:url(../fonts/instrument-sans-latin-600-normal.woff2)format("woff2");font-weight:600}
+@font-face{font-family:"JBM";src:url(../fonts/jetbrains-mono-latin-400-normal.woff2)format("woff2");font-weight:400}
+@font-face{font-family:"JBM";src:url(../fonts/jetbrains-mono-latin-500-normal.woff2)format("woff2");font-weight:500}
+
+:root{
+  /* dark: 60 / 30 / 10 */
+  --base:#0B0B0D; --surface:#1C1D22; --accent:#00E5C3;
+  --surface-2:#25262C; --line:#2E3038;
+  --ink:#ECEDEE; --ink-2:#A3A5AE; --ink-3:#6C6E78;
+  --fake:#FF5A64; --edit:#FFB547; --real:#7EE0A1;
+  --display:"Bricolage",system-ui,sans-serif;
+  --body:"Instrument",system-ui,sans-serif;
+  --mono:"JBM",ui-monospace,monospace;
+}
+.light{
+  --base:#F6F6F3; --surface:#E3E3DD; --accent:#007A68;
+  --surface-2:#ECECE7; --line:#D3D3CC;
+  --ink:#121316; --ink-2:#4A4C55; --ink-3:#7C7E87;
+  --fake:#D42F3A; --edit:#B86E00; --real:#1E8A4C;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--base);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.num{font-family:var(--mono);font-feature-settings:"zero"}
+.logo-mark{width:28px;height:28px;border-radius:8px;display:block}
+:root{color-scheme:dark}
+.light{color-scheme:light}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:44px;padding:0 18px;border-radius:12px;font:600 15px var(--body);border:0;background:var(--surface-2);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);text-decoration:none;white-space:nowrap}
+.btn svg{width:18px;height:18px;flex:none}
+.btn-primary{background:var(--accent);color:#04211C;box-shadow:none}
+.light .btn-primary{color:#fff}
+.btn-ghost{background:transparent}
+.btn:disabled{opacity:.5;cursor:default}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+[hidden]{display:none!important}

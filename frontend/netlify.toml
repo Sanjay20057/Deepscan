@@ -1,0 +1,59 @@
+# Netlify settings for the frontend. Base directory: frontend  (set in the Netlify UI)
+[build]
+  publish = "."
+  functions = "netlify/functions"
+  # Stamp the Git commit into the service worker, so every deploy reaches installed apps.
+  command = "sed -i \"s/__BUILD__/${COMMIT_REF:-manual}/\" sw.js"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"
+    Cache-Control = "no-cache"
+
+# App code: always check for a newer version (a quick 304 when nothing changed).
+[[headers]]
+  for = "/static/js/*"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/static/css/*"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+# Libraries, fonts and icons rarely change: cache for a week.
+[[headers]]
+  for = "/static/vendor/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/static/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+[[headers]]
+  for = "/static/vendor/ort/*.wasm"
+  [headers.values]
+    Content-Type = "application/wasm"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    # Cross-origin isolation lets the AI use several CPU cores at once (faster scans).
+    Cross-Origin-Opener-Policy = "same-origin"
+    Cross-Origin-Embedder-Policy = "require-corp"
+    Permissions-Policy = "camera=(self)"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

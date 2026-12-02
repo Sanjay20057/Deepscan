@@ -1,0 +1,14 @@
+# Colab already has torch, torchvision, numpy, pillow, opencv, matplotlib, scikit-learn.
+# The notebook installs the rest. For a local GPU (e.g. GTX 1650) install everything:
+torch>=2.3
+torchvision>=0.18
+timm>=1.0
+kagglehub>=0.4.1
+datasets>=2.19
+onnx>=1.16
+onnxruntime>=1.18
+opencv-python-headless>=4.10
+pillow>=10.4
+numpy>=1.26
+scikit-learn>=1.4
+matplotlib>=3.8

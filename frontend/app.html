@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>DeepScan</title>
+<meta name="theme-color" content="#0B0B0D">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="static/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="static/icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="static/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="DeepScan">
+<script src="static/js/theme.js"></script>
+<link rel="stylesheet" href="static/css/tokens.css">
+<link rel="stylesheet" href="static/css/app.css">
+<link rel="stylesheet" href="static/css/report.css">
+<link rel="stylesheet" href="static/css/setup.css">
+</head>
+<body>
+<div class="shell">
+  <aside id="side" aria-label="Scan history">
+    <a class="brand" href="./"><img src="static/icons/logo.svg" alt="">DeepScan</a>
+    <a class="nav-home" href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></svg>Back to home page</a>
+    <button class="new" id="newScan" type="button"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v10M3 8h10"/></svg>New scan</button>
+    <div class="hist-tools" id="histTools">
+      <span>Chats</span>
+      <button type="button" id="selectMode">Select</button>
+    </div>
+    <div class="sel-bar" id="selBar" hidden>
+      <label><input type="checkbox" id="selAll"> Select all</label>
+      <button type="button" class="del" id="selDelete" disabled>Delete</button>
+      <button type="button" id="selCancel">Cancel</button>
+    </div>
+    <div class="hist" id="hist"></div>
+    <div class="side-foot">
+      <button type="button" id="openSettings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Settings</button>
+      <span class="status" id="status"><i></i><span>Connecting</span></span>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <div class="main">
+    <div class="topbar">
+      <button class="icon menu" id="menu" type="button" aria-label="Open history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+      <a class="phone-logo" href="./" aria-label="Home page"><img class="logo-mark" src="static/icons/logo.svg" alt=""></a>
+      <b id="title">New scan</b><span class="t" id="subtitle"></span>
+      <button class="icon gear" type="button" id="openSettings2" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+    </div>
+
+
+    <div class="up-banner" id="upBanner" hidden role="status">
+      <div class="row"><b id="upTitle">Updating AI model</b><span class="num" id="upPct"></span></div>
+      <div class="su-bar"><b id="upBar"></b></div>
+      <small id="upSub"></small>
+      <button class="btn" type="button" id="upRetry" hidden>Resume</button>
+    </div>
+    <div class="scroll" id="scroll">
+      <div class="thread" id="thread"></div>
+    </div>
+
+    <form class="composer" id="composer" autocomplete="off">
+      <div class="cbox">
+        <button class="ib" type="button" id="attach" aria-label="Add a photo or video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7-7L14 4.5a3.5 3.5 0 0 1 5 5l-8.6 8.6a2 2 0 0 1-2.8-2.8l8-8"/></svg></button>
+        <button class="ib" type="button" id="camBtn" aria-label="Open camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+        <input id="ask" placeholder="Add a photo or video" aria-label="Message">
+        <button class="ib send" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5m-6 6l6-6 6 6"/></svg></button>
+      </div>
+      <div class="hint" id="hint">Photos up to 50 MB, videos up to 500 MB. Results are a probability, not legal proof.</div>
+      <input type="file" id="file" accept="image/*,video/*,.heic,.heif,.mp4,.mov,.mkv,.avi,.webm" hidden>
+      <input type="file" id="filePhoto" accept="image/*,.heic,.heif" hidden>
+      <input type="file" id="fileVideo" accept="video/*,.mp4,.mov,.m4v,.mkv,.avi,.webm,.3gp" hidden>
+      <div class="pop" id="attachMenu" hidden>
+        <button type="button" data-pick="photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>Upload a photo<small>JPG, PNG, WebP, HEIC up to 50 MB</small></button>
+        <button type="button" data-pick="video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="13" height="14" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>Upload a video<small>MP4, MOV, WebM, MKV, AVI up to 500 MB</small></button>
+        <button type="button" data-pick="camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Use the camera<small>Photo or a 10-second clip</small></button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="drop" id="drop"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V4m-5 5l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>Drop to scan</div></div>
+
+<!-- Camera -->
+<div class="cam" id="cam" hidden>
+  <video id="camVideo" playsinline muted autoplay></video>
+  <canvas id="camCanvas" hidden></canvas>
+  <div class="cam-top">
+    <button class="round" type="button" id="camClose" aria-label="Close camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="live" id="camLive"><i></i><span>Starting camera</span></div>
+    <button class="round" type="button" id="camTorch" aria-label="Flash" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></button>
+    <span class="round ghost" id="camTorchSpacer"></span>
+  </div>
+  <div class="guide" id="guide"><b></b><b></b><b></b><b></b><div class="sweep"></div></div>
+  <div class="tip" id="camTip"><span>Hold still. Tap the button to scan this face.</span></div>
+  <div class="rec" id="camRec" hidden><i></i><span class="num">00:00</span></div>
+  <div class="sheet">
+    <div class="quality" id="camQuality">
+      <span data-k="sharp"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8.5l3 3 7-7"/></svg>Sharp</span>
+      <span data-k="light"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8.5l3 3 7-7"/></svg>Good light</span>
+      <span data-k="face"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8.5l3 3 7-7"/></svg>Face centred</span>
+    </div>
+    <div class="modes" role="tablist">
+      <button type="button" class="on" data-mode="photo">Photo</button>
+      <button type="button" data-mode="video">Video</button>
+      <button type="button" data-mode="screen">Scan a screen</button>
+    </div>
+    <div class="row">
+      <button class="thumb" type="button" id="camGallery" aria-label="Choose from gallery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></button>
+      <button class="shutter" type="button" id="shutter" aria-label="Scan"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3M4 12h16"/></svg></i></button>
+      <button class="round flip" type="button" id="camFlip" aria-label="Switch camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9a8 8 0 0 1 14-3l2 2M20 15a8 8 0 0 1-14 3l-2-2M20 4v4h-4M4 20v-4h4"/></svg></button>
+    </div>
+  </div>
+</div>
+
+<!-- Settings -->
+<dialog class="settings" id="settings">
+  <div class="bar"><button class="icon" type="button" id="closeSettings" aria-label="Close settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 5l-7 7 7 7"/></svg></button>Settings</div>
+  <div class="set-body">
+    <h2>Appearance</h2>
+    <div class="group"><div class="block"><div class="seg" data-key="theme"><button type="button" data-v="light">Light</button><button type="button" data-v="dark">Dark</button><button type="button" data-v="system">System</button></div></div>
+      <div class="block"><div class="t">Text size<small>Makes chat messages and the message box bigger or smaller</small></div>
+        <div class="seg" data-key="textSize"><button type="button" data-v="small">Small</button><button type="button" data-v="default">Default</button><button type="button" data-v="large">Large</button><button type="button" data-v="xl">Extra large</button></div></div></div>
+
+    <h2>Detection</h2>
+    <div class="group">
+      <div class="block"><div class="t">Model<small id="modeNote">Ensemble combines both models and is usually the most accurate.</small></div>
+        <div class="seg acc" data-key="mode"><button type="button" data-v="scratch">Scratch</button><button type="button" data-v="finetuned">Fine-tuned</button><button type="button" data-v="ensemble">Ensemble</button></div></div>
+      <div class="block"><div class="t">Sensitivity<small>Flag as fake when the score is above <span class="num" id="thVal">0.50</span></small></div>
+        <input type="range" id="threshold" min="0.2" max="0.8" step="0.01" aria-label="Sensitivity">
+        <div class="ends"><span>Catch more fakes</span><span>Fewer false alarms</span></div></div>
+      <label class="item"><div class="t">Frames per video<small>More frames is slower but more thorough</small></div>
+        <select id="frames"><option>8</option><option>12</option><option>16</option><option>24</option><option>32</option></select></label>
+    </div>
+
+    <h2>Reports</h2>
+    <div class="group">
+      <label class="item"><div class="t">AI explanations<small>A plain-language summary of each result</small></div><input type="checkbox" class="sw" id="explain"></label>
+      <label class="item"><div class="t">Report language</div>
+        <select id="language"><option>English</option><option>Hindi</option><option>Hinglish</option><option>Marathi</option><option>Tamil</option><option>Arabic</option></select></label>
+    </div>
+
+    <h2>History</h2>
+    <div class="group">
+      <div class="item"><div class="t">Saved on this device<small>Only results and small thumbnails are kept, never your original files</small></div><span class="val num" id="histCount">0 scans</span></div>
+      <label class="item"><div class="t">Delete scans older than</div>
+        <select id="keepDays"><option value="7">7 days</option><option value="30">30 days</option><option value="90">90 days</option><option value="0">Never</option></select></label>
+      <button class="item danger" type="button" id="clearHist">Clear all history</button>
+    </div>
+
+    <h2>AI models</h2>
+    <div class="group">
+      <div class="item"><div class="t">On this device<small class="num" id="serverModels">checking</small></div><span class="val" id="serverStatus"></span></div>
+      <button class="item" type="button" id="checkUpdate">Check for model updates</button>
+      <button class="item" type="button" id="redownload">Download the models again</button>
+      <button class="item install" type="button" hidden>Install DeepScan on this device</button>
+    </div>
+  </div>
+</dialog>
+
+
+<!-- First run: download the AI models -->
+<div class="setup" id="setup" hidden>
+  <section data-state="welcome">
+    <div class="su-main">
+      <img class="su-mark" src="static/icons/logo.svg" alt="">
+      <h1>Set up DeepScan on this <span id="suDevice">phone</span></h1>
+      <p class="lede">DeepScan checks photos and videos right here on your <span id="suDevice2">phone</span>. First it needs its AI models, a one-time download.</p>
+      <dl class="su-card">
+        <div><dt>Download size</dt><dd class="num" id="suSize">—</dd></div>
+        <div><dt>Time on Wi-Fi</dt><dd class="num" id="suTime">—</dd></div>
+        <div><dt>Your photos</dt><dd class="ok">Stay on this device</dd></div>
+      </dl>
+      <p class="small" id="suData"></p>
+      <p class="small err" id="suOffline" hidden>You're offline. Connect to the internet to download the models.</p>
+    </div>
+    <div class="su-acts">
+      <button class="btn btn-primary big" type="button" id="suStart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>Download models</button>
+      <button class="btn btn-ghost" type="button" id="suLater">Not now</button>
+    </div>
+  </section>
+
+  <section data-state="download" hidden>
+    <div class="su-top"><span>Setting up DeepScan</span><span class="chip num" id="suVer"></span></div>
+    <div class="su-main">
+      <div class="px-logo" id="suLogo" aria-hidden="true"></div>
+      <div class="su-pct num" aria-live="polite"><span id="suPct">0</span><small>%</small></div>
+      <div class="su-stat num" id="suStat">Starting</div>
+      <div class="su-bar"><b id="suBar"></b></div>
+      <ul class="su-files" id="suFiles"></ul>
+    </div>
+    <div class="su-acts">
+      <p class="small">You can leave the app. The download picks up where it stopped.</p>
+      <button class="btn big" type="button" id="suPause">Pause</button>
+    </div>
+  </section>
+
+  <section data-state="ready" hidden>
+    <div class="su-main">
+      <div class="su-done"><img src="static/icons/logo.svg" alt=""><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span></div>
+      <h1>Ready to scan</h1>
+      <p class="lede" id="suReadyVer">The AI models are installed.</p>
+      <ul class="su-points">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.4a10 10 0 0 1 14 0M8.5 15.9a5 5 0 0 1 7 0M12 19.5h.01M3 3l18 18"/></svg><span><b>Works offline</b>Scans need no internet</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span><b>Private by design</b>Photos are never uploaded</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg><span><b>Updates itself</b>New models arrive when they're released</span></li>
+      </ul>
+    </div>
+    <div class="su-acts"><button class="btn btn-primary big" type="button" id="suGo">Start scanning</button></div>
+  </section>
+
+  <section data-state="error" hidden>
+    <div class="su-main">
+      <img class="su-mark" src="static/icons/logo.svg" alt="">
+      <h1>Download stopped</h1>
+      <p class="lede" id="suErr"></p>
+    </div>
+    <div class="su-acts"><button class="btn btn-primary big" type="button" id="suRetry">Try again</button></div>
+  </section>
+</div>
+
+<!-- New model version available -->
+<div class="up-sheet" id="upSheet" hidden>
+  <div class="sheet-card" role="dialog" aria-labelledby="upSheetTitle">
+    <i class="grab"></i>
+    <div class="up-head"><span class="up-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.4 5.2L20 9l-4 4 1 5.6L12 16l-5 2.6L8 13 4 9l5.6-.8z"/></svg></span>
+      <div><h3 id="upSheetTitle">New AI model available</h3><small class="num" id="upSheetVer"></small></div></div>
+    <div class="up-notes"><b>What's new</b><p id="upSheetNotes"></p></div>
+    <p class="small" id="upSheetKeep"></p>
+    <div class="su-acts"><button class="btn btn-primary big" type="button" id="upNow">Update now</button><button class="btn btn-ghost" type="button" id="upLater">Later</button></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="report-root" aria-hidden="true"></div>
+
+<script src="static/vendor/html2canvas.min.js" defer></script>
+<script src="static/vendor/jspdf.umd.min.js" defer></script>
+<script type="module" src="static/js/app.js"></script>
+<script src="static/js/pwa.js"></script>
+</body>
+</html>
