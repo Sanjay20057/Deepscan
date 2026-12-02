@@ -1,0 +1,24 @@
+{
+  "file": "scratch_v3.onnx",
+  "role": "scratch",
+  "version": "3.0",
+  "description": "Our own two-branch CNN (RGB + noise), trained from scratch.",
+  "input_size": 224,
+  "layout": "NCHW",
+  "normalize": "imagenet",
+  "output": "logits",
+  "classes": [
+    "real",
+    "face_swap",
+    "ai_edited",
+    "ai_generated"
+  ],
+  "views": "both",
+  "tiles": true,
+  "tile_short_side": 512,
+  "test_metrics": {
+    "acc_real_vs_fake": 0.8294,
+    "acc_4class": 0.766,
+    "auc_real_vs_fake": 0.8554585481481481
+  }
+}

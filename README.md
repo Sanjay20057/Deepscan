@@ -21,6 +21,7 @@ free Netlify Function that keeps the Groq key secret.
 | **Put it online (step by step)** | [docs/DEPLOY.md](docs/DEPLOY.md) |
 | All commands for the office PC and laptop | [OFFICE_PC_STEPS.md](OFFICE_PC_STEPS.md) |
 | Train the two models | [docs/TRAINING.md](docs/TRAINING.md), [docs/TRAIN_ON_LAPTOP.md](docs/TRAIN_ON_LAPTOP.md) |
+| Make the Android app (APK) | [docs/ANDROID_APP.md](docs/ANDROID_APP.md) |
 | Release a new model version to every installed app | [docs/DEPLOY.md](docs/DEPLOY.md), part F |
 | Understand the models (for the report) | [docs/MODEL_REPORT.md](docs/MODEL_REPORT.md) |
 

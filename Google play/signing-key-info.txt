@@ -1,0 +1,10 @@
+Keep this file and signing.keystore in a safe place. You'll need these files if you want to upload future versions of your PWA to the Google Play Store.
+
+Key store file: signing.keystore
+Key store password: 7c9yCM3g8L2k
+Key alias: my-key-alias
+Key password: 7c9yCM3g8L2k
+Signer's full name: DeepScan Admin
+Signer's organization: DeepScan
+Signer's organizational unit: Engineering
+Signer's country code: US
