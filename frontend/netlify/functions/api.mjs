@@ -14,6 +14,11 @@ const SYSTEM = 'You are the report writer for DeepScan, a deepfake detection too
   + 'not proof; if the models disagree or confidence is Low, say so. Keep it short. '
   + 'Reply with JSON only: {"summary": "2-3 sentences", "evidence": ["3 to 5 short bullet points"], '
   + '"meaning": "1-2 sentences on what the reader should do with this result"}';
+const CHAT_SYSTEM = 'You are the assistant inside DeepScan, an app that checks photos and videos for face swaps, AI edits and '
+  + 'AI-generated images. The scan runs on the user\'s own device with two models (one trained from scratch, one fine-tuned CLIP), '
+  + 'plus checks for content credentials (C2PA), AI labels in the file and invisible Stable Diffusion watermarks. '
+  + 'Answer questions about deepfakes, AI images and using the app, briefly (at most 5 sentences) and in plain words. '
+  + 'If they ask whether a specific picture is fake, tell them to add it with the + button or the camera. Never claim certainty.';
 const ASK_SYSTEM = 'You answer questions about one DeepScan deepfake scan, using only the JSON results you are given. '
   + 'Be brief (at most 4 sentences), plain and honest. If the answer isn\'t in the results, say so. '
   + 'Never claim certainty: the scores are probabilities, not proof. Don\'t change the verdict.';
@@ -91,6 +96,13 @@ export default async (req, context) => {
     }
     if (path.endsWith('/ask')) {
       const q = String(body.question || '').slice(0, 600);
+      if (!body.result) {
+        const { text } = await groq([
+          { role: 'system', content: `${CHAT_SYSTEM} Answer in ${language}.` },
+          { role: 'user', content: q },
+        ], { asJson: false, maxTokens: 500 });
+        return json({ answer: text.trim() });
+      }
       const { text } = await groq([
         { role: 'system', content: `${ASK_SYSTEM} Answer in ${language}.` },
         { role: 'user', content: `Scan results: ${JSON.stringify(facts(body.result))}\n\nQuestion: ${q}` },

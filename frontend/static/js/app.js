@@ -170,6 +170,7 @@ async function startScan(file, note = '') {
     setTitle(chatTitles.get(chatId) || (await firstName(chatId)) || entry.filename, `${modeName(result.mode)} mode, ${result.seconds}s`);
     markHistory(chatId);
     if (getSettings().explain) loadExplanation(entry, card);
+    if (note && !note.startsWith('Scanned from another screen')) askQuestion(note, { echo: false });   // answer the message typed with the photo
   } catch (e) {
     bot.querySelector('.steps').insertAdjacentHTML('afterend', `<p class="txt err">${esc(e.message || e)}</p>`);
     bot.querySelector('.cancel')?.remove();
@@ -178,7 +179,7 @@ async function startScan(file, note = '') {
   } finally {
     busy = false;
     window.__deepscanBusy = false;
-    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    if (kind !== 'image' || !originals.has(current?.id)) setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
 }
 
@@ -298,19 +299,21 @@ async function loadExplanation(entry, card) {
 }
 
 // ── follow-up questions ───────────────────────────────────────────────────
-async function askQuestion(q) {
-  if (!current) { toast('Add a photo or video first. Then you can ask about the result.'); return; }
-  const u = document.createElement('div');
-  u.className = 'u';
-  u.innerHTML = `<p>${esc(q)}</p>`;
-  thread.append(u);
+async function askQuestion(q, { echo = true } = {}) {
+  thread.querySelector('.empty')?.remove();
+  if (echo) {
+    const u = document.createElement('div');
+    u.className = 'u';
+    u.innerHTML = `<p>${esc(q)}</p>`;
+    thread.append(u);
+  }
   const b = document.createElement('div');
   b.className = 'b';
   b.innerHTML = `<img class="av" src="${LOGO}" alt=""><div class="txt"><span class="spin" style="display:inline-block;vertical-align:-3px"></span></div>`;
   thread.append(b);
   scrollEnd();
   try {
-    const a = await api.ask(current.result, q);
+    const a = await api.ask(current ? current.result : null, q);
     b.querySelector('.txt').textContent = a;
   } catch (e) {
     b.querySelector('.txt').classList.add('err');
@@ -573,17 +576,49 @@ menu.addEventListener('click', (e) => {
   else if (b.dataset.pick === 'video') videoInput.click();
   else openCamera();
 });
+// A picked file waits above the message box, so a message can be typed with it.
+let pending = null, pendingUrl = null;
+function setPending(f) {
+  if (!kindOf(f)) { toast("That file type isn't supported. Use a photo or a video."); return; }
+  clearPending();
+  pending = f;
+  pendingUrl = URL.createObjectURL(f);
+  const k = kindOf(f);
+  $('#pendingPv').innerHTML = k === 'image' ? `<img src="${pendingUrl}" alt="">`
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3z"/></svg>';
+  $('#pendingName').textContent = f.name || (k === 'image' ? 'Photo' : 'Video');
+  $('#pendingSize').textContent = mb(f.size);
+  $('#pending').hidden = false;
+  $('#ask').placeholder = 'Add a message (optional)';
+  if (!matchMedia('(pointer: coarse)').matches) $('#ask').focus();
+}
+function clearPending() {
+  if (pendingUrl) URL.revokeObjectURL(pendingUrl);
+  pending = null; pendingUrl = null;
+  $('#pending').hidden = true;
+  $('#pendingPv').innerHTML = '';
+  $('#ask').placeholder = 'Ask anything, or add a photo or video';
+}
+$('#pendingX').onclick = clearPending;
 for (const input of [fileInput, photoInput, videoInput]) {
   input.onchange = () => {
     const f = input.files[0];
     input.value = '';
     camera.close();
-    if (f) startScan(f);
+    if (f) setPending(f);
   };
 }
 $('#composer').onsubmit = (e) => {
   e.preventDefault();
   const q = $('#ask').value.trim();
+  if (pending) {
+    if (busy) { toast('A scan is already running. Wait for it to finish.'); return; }
+    const f = pending;
+    clearPending();
+    $('#ask').value = '';
+    startScan(f, q);
+    return;
+  }
   if (!q) { menu.hidden = false; return; }
   $('#ask').value = '';
   askQuestion(q);
@@ -597,11 +632,11 @@ addEventListener('drop', (e) => {
   dragDepth = 0;
   document.body.classList.remove('dragging');
   const f = e.dataTransfer?.files?.[0];
-  if (f) startScan(f);
+  if (f) setPending(f);
 });
 addEventListener('paste', (e) => {
   const f = [...(e.clipboardData?.files || [])][0];
-  if (f) startScan(f);
+  if (f) setPending(f);
 });
 
 // ── start ─────────────────────────────────────────────────────────────────
@@ -624,8 +659,10 @@ viewer.className = 'viewer';
 viewer.hidden = true;
 viewer.innerHTML = '<button type="button" class="v-close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><img alt=""><p></p>';
 document.body.append(viewer);
-function openViewer(src, caption) {
-  viewer.querySelector('img').src = src;
+function openViewer(src, caption, fallback) {
+  const im = viewer.querySelector('img');
+  im.onerror = () => { if (fallback && im.src !== fallback) im.src = fallback; };
+  im.src = src;
   viewer.querySelector('p').textContent = caption || '';
   viewer.hidden = false;
   document.body.classList.add('viewing');
@@ -638,5 +675,5 @@ thread.addEventListener('click', (e) => {
   if (!img) return;
   const id = img.closest('.file')?.dataset.id;
   const big = id && originals.get(id);
-  openViewer(big || img.src, img.closest('.file')?.querySelector('b')?.textContent || img.title || img.alt);
+  openViewer(big || img.src, img.closest('.file')?.querySelector('b')?.textContent || img.title || img.alt, img.src);
 });

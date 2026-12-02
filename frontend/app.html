@@ -61,10 +61,15 @@
     </div>
 
     <form class="composer" id="composer" autocomplete="off">
+      <div class="pending" id="pending" hidden>
+        <span class="pv" id="pendingPv"></span>
+        <span class="pn"><b id="pendingName"></b><small class="num" id="pendingSize"></small></span>
+        <button class="ib" type="button" id="pendingX" aria-label="Remove attachment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
       <div class="cbox">
         <button class="ib" type="button" id="attach" aria-label="Add a photo or video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7-7L14 4.5a3.5 3.5 0 0 1 5 5l-8.6 8.6a2 2 0 0 1-2.8-2.8l8-8"/></svg></button>
         <button class="ib" type="button" id="camBtn" aria-label="Open camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
-        <input id="ask" placeholder="Add a photo or video" aria-label="Message">
+        <input id="ask" placeholder="Ask anything, or add a photo or video" aria-label="Message" enterkeyhint="send">
         <button class="ib send" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5m-6 6l6-6 6 6"/></svg></button>
       </div>
       <div class="hint" id="hint">Photos up to 50 MB, videos up to 500 MB. Results are a probability, not legal proof.</div>

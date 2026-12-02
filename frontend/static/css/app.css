@@ -318,3 +318,13 @@ body.viewing{overflow:hidden}
 .h-row.selecting .h-item{padding-right:8px}
 .h-row.selecting .pill{margin-right:0}
 @media (max-width:760px){.h-check,.sel-bar input{width:22px;height:22px}.sel-bar button{padding:10px 12px}}
+
+/* attachment waiting to be sent, with an optional message */
+.pending{display:flex;align-items:center;gap:12px;margin:0 auto 8px;max-width:var(--chat-w,760px);background:var(--surface);border-radius:16px;padding:8px 8px 8px 8px;box-shadow:inset 0 0 0 1px var(--line)}
+.pending[hidden]{display:none}
+.pending .pv{width:52px;height:52px;border-radius:10px;overflow:hidden;flex:none;background:var(--surface-2);display:grid;place-items:center;color:var(--ink-2)}
+.pending .pv img,.pending .pv video{width:100%;height:100%;object-fit:cover}
+.pending .pv svg{width:24px;height:24px}
+.pending .pn{flex:1;min-width:0}
+.pending .pn b{display:block;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pending .pn small{font-size:12px;color:var(--ink-2)}

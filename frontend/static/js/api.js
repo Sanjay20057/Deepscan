@@ -44,6 +44,7 @@ export async function analyse(file, { onUpload, signal, kind } = {}) {
 
 function slim(result) {
   // Thumbnails are not needed for the written explanation.
+  if (!result) return null;
   const { preview_b64, ...rest } = result;
   if (rest.timeline) rest.timeline = rest.timeline.map(({ thumb_b64, ...t }) => t);
   return rest;
